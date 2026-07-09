@@ -1,0 +1,230 @@
+# Dify Plugin Manifest
+# This file declares the plugin's metadata, permissions, and capabilities.
+
+name: long-term-memory
+version: 0.1.0
+type: plugin
+author: moonloveforever
+description: >
+  Long-term memory plugin for Dify agents.
+  Provides vector retrieval, knowledge graph, time decay, and summary compression.
+icon: icon.svg
+label:
+  en_US: Long Term Memory
+  zh_CN: 长期记忆
+created_at: "2026-07-09"
+updated_at: "2026-07-09"
+tags:
+  - memory
+  - agent
+  - vector
+  - knowledge-graph
+category:
+  - utility
+
+resource:
+  # Memory types provided by this plugin
+  memory:
+    - name: long_term_memory
+      label:
+        en_US: Long Term Memory
+        zh_CN: 长期记忆
+      description: >
+        Persistent memory with vector retrieval, knowledge graph,
+        time decay, and summary compression.
+
+plugins:
+  # Tool plugin: provides memory search/add/delete tools
+  tools:
+    - name: memory_search
+      label:
+        en_US: Memory Search
+        zh_CN: 记忆搜索
+      description: Search agent's long-term memory by semantic query
+      method: memory_search
+      params:
+        - name: query
+          type: string
+          required: true
+          label:
+            en_US: Query
+            zh_CN: 查询
+          description: The search query text
+        - name: top_k
+          type: number
+          required: false
+          default: 5
+          label:
+            en_US: Top K
+            zh_CN: 返回数量
+          description: Number of memories to retrieve
+
+    - name: memory_add
+      label:
+        en_US: Memory Add
+        zh_CN: 记忆添加
+      description: Store a new memory
+      method: memory_add
+      params:
+        - name: content
+          type: string
+          required: true
+          label:
+            en_US: Content
+            zh_CN: 内容
+        - name: metadata
+          type: string
+          required: false
+          label:
+            en_US: Metadata (JSON)
+            zh_CN: 元数据 (JSON)
+          description: Additional metadata as JSON string
+
+    - name: memory_list
+      label:
+        en_US: Memory List
+        zh_CN: 记忆列表
+      description: List all memories for the current user
+      method: memory_list
+      params:
+        - name: limit
+          type: number
+          required: false
+          default: 20
+          label:
+            en_US: Limit
+            zh_CN: 数量限制
+
+    - name: memory_delete
+      label:
+        en_US: Memory Delete
+        zh_CN: 记忆删除
+      description: Delete a specific memory by ID
+      method: memory_delete
+      params:
+        - name: memory_id
+          type: string
+          required: true
+          label:
+            en_US: Memory ID
+            zh_CN: 记忆ID
+
+# Permissions required by this plugin
+permissions:
+  - tool
+  - llm
+  - embedding
+
+# Configuration fields shown in Dify plugin settings
+config:
+  - name: embedding_provider
+    type: string
+    required: true
+    default: openai
+    label:
+      en_US: Embedding Provider
+      zh_CN: 向量模型提供商
+    description: Provider for embedding model (openai, jina, etc.)
+
+  - name: embedding_model
+    type: string
+    required: true
+    default: text-embedding-3-small
+    label:
+      en_US: Embedding Model
+      zh_CN: 向量模型
+    description: Name of the embedding model
+
+  - name: embedding_api_key
+    type: secret
+    required: true
+    label:
+      en_US: Embedding API Key
+      zh_CN: 向量模型 API Key
+    description: API key for the embedding provider
+
+  - name: storage_backend
+    type: string
+    required: true
+    default: sqlite
+    label:
+      en_US: Storage Backend
+      zh_CN: 存储后端
+    description: sqlite, postgres, or redis
+    options:
+      - sqlite
+      - postgres
+      - redis
+
+  - name: storage_path
+    type: string
+    required: false
+    default: ./data/memory.db
+    label:
+      en_US: Storage Path (SQLite)
+      zh_CN: 存储路径 (SQLite)
+
+  - name: postgres_url
+    type: string
+    required: false
+    label:
+      en_US: PostgreSQL URL
+      zh_CN: PostgreSQL 连接串
+    description: e.g. postgresql://user:pass@localhost:5432/memory
+
+  - name: redis_url
+    type: string
+    required: false
+    label:
+      en_US: Redis URL
+      zh_CN: Redis 连接串
+    description: e.g. redis://localhost:6379/0
+
+  - name: enable_knowledge_graph
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Enable Knowledge Graph
+      zh_CN: 启用知识图谱
+
+  - name: enable_summary_compression
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Enable Summary Compression
+      zh_CN: 启用摘要压缩
+
+  - name: time_decay_half_life_days
+    type: number
+    required: false
+    default: 30
+    label:
+      en_US: Time Decay Half-Life (days)
+      zh_CN: 时间衰减半衰期 (天)
+
+  - name: compression_threshold
+    type: number
+    required: false
+    default: 50
+    label:
+      en_US: Compression Threshold
+      zh_CN: 压缩阈值
+    description: Compress when memories exceed this count
+
+  - name: summary_model
+    type: string
+    required: false
+    default: gpt-4o-mini
+    label:
+      en_US: Summary Model
+      zh_CN: 摘要模型
+    description: LLM model used for summary compression
+
+  - name: summary_api_key
+    type: secret
+    required: false
+    label:
+      en_US: Summary LLM API Key
+      zh_CN: 摘要 LLM API Key

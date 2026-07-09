@@ -1,0 +1,20 @@
+# Dependencies
+numpy>=1.24.0
+pydantic>=2.0.0
+pyyaml>=6.0
+httpx>=0.25.0
+
+# Embedding providers
+openai>=1.12.0
+
+# Storage backends
+# SQLite is built-in, no extra deps
+psycopg2-binary>=2.9.9  # for postgres
+redis>=5.0.0             # for redis
+
+# Vector search
+scikit-learn>=1.3.0      # cosine similarity for sqlite backend
+# pgvector is handled at the database level
+
+# LLM for knowledge graph extraction and summary compression
+# Uses Dify's built-in LLM when running as a plugin
